@@ -1,0 +1,6 @@
+/* put in your CSS file */
+svg .available { fill: #28a745; cursor: pointer; transition: fill 0.2s; }
+svg .sold      { fill: #d63031; cursor: pointer; transition: fill 0.2s; }
+svg .booked    { fill: #ffb400; cursor: pointer; transition: fill 0.2s; }
+
+svg *:hover { stroke: #222; stroke-width: 1.5px; }

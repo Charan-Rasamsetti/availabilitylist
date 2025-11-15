@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Villa Coordinate Capture</title>
+<style>
+  body { font-family: Arial; margin: 0; padding: 0; }
+  #canvas { position: relative; width: 1200px; height: 800px; border: 1px solid #ddd; background: #eee; margin: 10px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+  #list { height: 800px; overflow: auto; padding: 10px; width: 300px; border-left:1px solid #ccc;}
+  .row { margin-bottom: 8px; }
+  .dot { width:10px;height:10px;border-radius:50%;background:black;position:absolute;transform:translate(-50%,-50%);pointer-events:none;}
+  .wrap { display:flex; }
+</style>
+</head>
+<body>
+<h3>Coordinate Capture Tool</h3>
+<div class="wrap">
+  <div id="canvas" style="background-image:url('./layout\ 24-07-2025\ \(1\).svg');"></div>
+  <div id="list">
+    <p>Click on the layout to capture a point. Add ID and press "Add".</p>
+    <div class="row">
+      <label>Villa ID: <input id="villaId" /></label>
+    </div>
+    <div class="row">
+      <button id="addBtn">Add Current as JSON</button>
+      <button id="exportBtn">Export JSON</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+    <pre id="output"></pre>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const villaIdInput = document.getElementById('villaId');
+const addBtn = document.getElementById('addBtn');
+const exportBtn = document.getElementById('exportBtn');
+const clearBtn = document.getElementById('clearBtn');
+const output = document.getElementById('output');
+
+let lastPos = null;
+let list = [];
+
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const xpx = e.clientX - rect.left;
+  const ypx = e.clientY - rect.top;
+  const xPercent = (xpx / rect.width) * 100;
+  const yPercent = (ypx / rect.height) * 100;
+  lastPos = { x: parseFloat(xPercent.toFixed(3)), y: parseFloat(yPercent.toFixed(3)) };
+  showDot(xpx, ypx);
+  output.textContent = `Captured: ${JSON.stringify(lastPos)}`;
+});
+
+function showDot(xpx, ypx) {
+  // remove previous preview dot
+  const prev = document.querySelector('.previewDot');
+  if(prev) prev.remove();
+  const d = document.createElement('div');
+  d.className = 'dot previewDot';
+  d.style.left = xpx + 'px';
+  d.style.top = ypx + 'px';
+  canvas.appendChild(d);
+}
+
+addBtn.addEventListener('click', () => {
+  if(!lastPos) return alert('Click on the layout first.');
+  const id = villaIdInput.value.trim() || prompt('Enter villa id:');
+  if(!id) return alert('ID required');
+  const item = { id, x: lastPos.x, y: lastPos.y, status: 'available', type: '', notes: ''};
+  list.push(item);
+  villaIdInput.value = '';
+  lastPos = null;
+  // remove preview dot
+  const prev = document.querySelector('.previewDot'); if(prev) prev.classList.remove('previewDot');
+  // add permanent dot
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  dot.style.left = item.x + '%';
+  dot.style.top = item.y + '%';
+  canvas.appendChild(dot);
+  output.textContent = JSON.stringify(list, null, 2);
+});
+
+exportBtn.addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(list, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'villas.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+clearBtn.addEventListener('click', () => {
+  if(!confirm('Clear all captured points?')) return;
+  list = []; lastPos = null;
+  document.querySelectorAll('.dot').forEach(n => n.remove());
+  output.textContent = '';
+});
+</script>
+</body>
+</html>
