@@ -19,6 +19,14 @@
     font-family: Arial, sans-serif;
     overflow: hidden;
   }
+.logo {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: 120px;  /* adjust as needed */
+  z-index: 200;
+  pointer-events: none; /* so zoom & pan still work */
+}
 
   /* Scrollable container that holds everything */
   .scroll-container {
@@ -129,7 +137,7 @@
 </style>
 </head>
 <body>
-
+<img src="./A-logo.jpg" class="logo" />
 <!-- Top legend -->
 <div class="controls">
   <div class="legend">
