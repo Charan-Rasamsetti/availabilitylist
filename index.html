@@ -1,153 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-<title>Villa Availability Map</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Villa Availability Map</title>
 
-<style>
-  :root {
-    --dot-size: 14px;
-    --dot-border: 2px;
-  }
+  <!-- Styles -->
+  <link rel="stylesheet" href="index.css">
 
-  html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: #f7f7f7;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
-  }
-.logo {
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  width: 120px;  /* adjust as needed */
-  z-index: 200;
-  pointer-events: none; /* so zoom & pan still work */
-}
-
-  /* Scrollable container that holds everything */
-  .scroll-container {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    touch-action: none;
-    background: #f7f7f7;
-    position: relative;
-  }
-
-  /* Fixed-size layout that scales proportionally */
-  .layout {
-    position: relative;
-    width: 2000px;   /* original width of your layout SVG */
-    height: 1500px;  /* original height */
-    background-image: url('./layout 24-07-2025 (1).svg');
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    background-position: center;
-    border: 1px solid #ccc;
-  }
-
-  /* Dot styles */
-  .villa-dot {
-    position: absolute;
-    width: var(--dot-size);
-    height: var(--dot-size);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    border: var(--dot-border) solid #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    cursor: pointer;
-    transition: transform 0.15s ease;
-  }
-  .villa-dot:hover {
-    transform: translate(-50%, -50%) scale(1.25);
-    z-index: 20;
-  }
-
-  .available { background: #2ecc71; }
-  .sold { background: #e74c3c; }
-  .reserved { background: #f1c40f; }
-
-  /* Tooltip styling */
-  .tooltip {
-    position: fixed;
-    display: none;
-    pointer-events: none;
-    padding: 6px 8px;
-    background: rgba(0,0,0,0.75);
-    color: #fff;
-    border-radius: 4px;
-    font-size: 13px;
-    z-index: 9999;
-    white-space: nowrap;
-  }
-
-  /* Top legend bar */
-  .controls {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    background: #fff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 8px;
-    gap: 12px;
-    z-index: 100;
-    border-bottom: 1px solid #ddd;
-  }
-
-  .legend {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .legend .item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-  }
-
-  .legend .sw {
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    border: 1px solid #ccc;
-  }
-
-  /* Overlay shown when mobile is in portrait */
-  #rotateNotice {
-    display: none;
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: #111;
-    color: #fff;
-    font-size: 18px;
-    text-align: center;
-    padding-top: 40vh;
-    z-index: 200;
-  }
-</style>
+  <!-- Panzoom -->
+  <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 </head>
+
 <body>
+
+<!-- Branding -->
 <img src="./A-logo.jpg" class="logo" />
-<!-- Top legend -->
+
+<!-- Top Legend -->
 <div class="controls">
   <div class="legend">
-    <div class="item"><div class="sw" style="background:#2ecc71"></div> Available</div>
-    <div class="item"><div class="sw" style="background:#e74c3c"></div> Sold</div>
-    <div class="item"><div class="sw" style="background:#f1c40f"></div> Reserved</div>
+    <div class="item"><div class="sw available"></div> Available</div>
+    <div class="item"><div class="sw sold"></div> Sold</div>
+    <div class="item"><div class="sw reserved"></div> Reserved</div>
   </div>
 </div>
 
-<!-- Scrollable + Zoomable layout -->
+<!-- Layout Container -->
 <div class="scroll-container" id="scrollContainer">
   <div id="layout" class="layout"></div>
 </div>
@@ -155,121 +34,35 @@
 <!-- Tooltip -->
 <div id="tooltip" class="tooltip"></div>
 
-<!-- Rotate notice -->
+<!-- Rotate Notice -->
 <div id="rotateNotice">🔄 Please rotate your device to landscape to view the layout</div>
 
-<!-- Panzoom library -->
-<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+<!-- Villa Modal -->
+<div id="villaModal" class="modal-overlay">
+  <div class="modal-card">
+    <span class="close-btn" id="closeModal">&times;</span>
 
-<script>
-async function init() {
-  const res = await fetch('https://script.google.com/macros/s/AKfycbxLgJJXGNxgQO-hUayj-cfijZiI2nRQogWfk9zvA5lkkkAYt_qSRV3fLoiW1LZRpL-n8w/exec');
-  const villas = await res.json();
-  const layout = document.getElementById('layout');
-  const tooltip = document.getElementById('tooltip');
+    <h2 id="mVilla">Villa</h2>
 
-  const layoutWidth = layout.offsetWidth;
-  const layoutHeight = layout.offsetHeight;
+    <div class="info-row">
+      <span>Status:</span>
+      <strong id="mStatus"></strong>
+    </div>
 
-  villas.forEach(v => {
-    const d = document.createElement('div');
-    d.className = `villa-dot ${normalizeStatus(v.status)}`;
-    d.style.left = (v.x / 100) * layoutWidth + 'px';
-    d.style.top = (v.y / 100) * layoutHeight + 'px';
+    <div class="info-row">
+      <span>Facing:</span>
+      <strong id="mFacing"></strong>
+    </div>
 
-    d.dataset.id = v.id;
-    d.dataset.status = v.status;
-    d.dataset.type = v.type || '';
-    d.dataset.notes = v.notes || '';
-    d.title = `Villa ${v.id}`;
+    <div class="info-row">
+      <span>Variant:</span>
+      <strong id="mVarient"></strong>
+    </div>
+  </div>
+</div>
 
-    // Tooltip hover
-    d.addEventListener('mouseenter', () => {
-      tooltip.style.display = 'block';
-      tooltip.innerText = `Villa ${v.id} — ${capitalize(v.status)} ${v.type ? '— ' + v.type : ''}`;
-    });
-    d.addEventListener('mousemove', (e) => {
-      const pad = 12;
-      let left = e.clientX + pad;
-      let top = e.clientY + pad;
-      if (left + tooltip.offsetWidth > window.innerWidth)
-        left = e.clientX - tooltip.offsetWidth - pad;
-      tooltip.style.left = left + 'px';
-      tooltip.style.top = top + 'px';
-    });
-    d.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
-
-    d.addEventListener('click', () => {
-      alert(`Villa ${v.id}\nStatus: ${capitalize(v.status)}\nType: ${v.type || '—'}\nNotes: ${v.notes || '—'}`);
-    });
-
-    layout.appendChild(d);
-  });
-}
-
-function normalizeStatus(s) {
-  if (!s) return 'sold';
-  s = s.toLowerCase();
-  if (s.includes('avail')) return 'available';
-  if (s.includes('sold') || s.includes('unavail')) return 'sold';
-  if (s.includes('reserve')) return 'reserved';
-  return s;
-}
-
-function capitalize(s) {
-  if (!s) return '';
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-// ✅ Initialize villas + panzoom
-init().then(() => {
-  const scrollContainer = document.getElementById('scrollContainer');
-  const layout = document.getElementById('layout');
-
-  const panzoom = Panzoom(layout, {
-    maxScale: 5,
-    minScale: 0.4,
-    contain: 'outside',
-  });
-
-  // Allow wheel zoom (desktop)
-  scrollContainer.addEventListener('wheel', panzoom.zoomWithWheel);
-
-  // Allow pinch zoom (mobile)
-  scrollContainer.addEventListener('touchstart', panzoom.handleTouch);
-  scrollContainer.addEventListener('touchmove', panzoom.handleTouch);
-  scrollContainer.addEventListener('touchend', panzoom.handleTouch);
-
-  // 🔧 Auto-fit layout to viewport and center it
-  const fitToScreen = () => {
-    const vw = scrollContainer.clientWidth;
-    const vh = scrollContainer.clientHeight;
-    const STAGE_WIDTH = 2000;
-    const STAGE_HEIGHT = 1500;
-    const scale = Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT, 1);
-    panzoom.zoom(scale, { animate: true });
-    const offsetX = (vw - STAGE_WIDTH * scale) / 2;
-    const offsetY = (vh - STAGE_HEIGHT * scale) / 2;
-    panzoom.pan(offsetX, offsetY);
-  };
-
-  fitToScreen();
-  window.addEventListener('resize', fitToScreen);
-});
-
-// 🔄 Handle portrait warning
-function checkOrientation() {
-  const notice = document.getElementById('rotateNotice');
-  if (window.innerHeight > window.innerWidth) {
-    notice.style.display = 'block';
-  } else {
-    notice.style.display = 'none';
-  }
-}
-window.addEventListener('resize', checkOrientation);
-window.addEventListener('orientationchange', checkOrientation);
-checkOrientation();
-</script>
+<!-- App Logic -->
+<script src="./index.js"></script>
 
 </body>
 </html>

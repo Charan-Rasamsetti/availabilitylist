@@ -1,0 +1,263 @@
+:root {
+  --dot-size: 14px;
+  --dot-border: 2px;
+}
+
+/* Base */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #f7f7f7;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* Branding */
+.logo {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: 120px;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* Layout */
+.scroll-container {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  touch-action: none;
+  position: relative;
+}
+
+.layout {
+  position: relative;
+  width: 2000px;
+  height: 1500px;
+  background: url('./layout 24-07-2025 (1).svg') center / 100% 100% no-repeat;
+  border: 1px solid #ccc;
+}
+
+/* Villa Dots */
+.villa-dot {
+  position: absolute;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: var(--dot-border) solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.villa-dot:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+  z-index: 20;
+}
+
+/* Status Colors */
+/* .available { background: #6fcf97; }
+.sold { background: #eb5757; }
+.reserved { background: #f2c94c; } */
+.available { background: #c8f1dc; }   /* light mint */
+.sold      { background: #f3b6b6; }   /* soft red */
+.reserved  { background: #fae7b5; }   /* pastel gold */
+
+
+/* Tooltip (Premium Card) */
+/* .tooltip {
+  position: fixed;
+  display: none;
+  pointer-events: none;
+  background: #fff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  min-width: 160px;
+  font-size: 13px;
+  color: #222;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  border-left: 4px solid #6fcf97;
+  z-index: 9999;
+} */
+ /* .villa-dot {
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,0.9),
+    0 2px 6px rgba(0,0,0,0.15);
+} */
+
+ .tooltip {
+  position: fixed;
+  display: none;
+  pointer-events: none;
+  background:
+  linear-gradient(125deg, #ffffff 0%, #f2e9fa 60%, #ead9f7 100%);
+  background-repeat: no-repeat, repeat;
+  background-size: cover, 140px;
+  background-position: center, top left;
+
+  padding: 12px 14px;
+  border-radius: 12px;
+  min-width: 160px;
+  font-size: 13px;
+  color: #222;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  border-left: 4px solid #6fcf97;
+  z-index: 9999;
+}
+
+
+
+.tooltip .villa-title {
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 6px;
+  text-align: center;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.tooltip .row {
+  display: flex;
+  justify-content: center;
+  font-size: 12px;
+  color: #555;
+  font-family: 'Times New Roman', Times, serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* .tooltip .status {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 3px 10px;
+  font-size: 11px;
+  border-radius: 20px;
+  font-weight: 500;
+} */
+
+/* Legend */
+.controls {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: #fff;
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+  border-bottom: 1px solid #ddd;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+}
+
+.legend .item {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.legend .sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-card {
+  position: relative;
+
+  width: 320px;
+  padding: 18px 20px;
+  border-radius: 16px;
+
+  background: linear-gradient(135deg, #ffffff, #f5effb);
+
+  box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;     /* horizontal center */
+  text-align: center;      /* text center */
+
+  font-family: "Playfair Display", "Times New Roman", serif;
+}
+
+.modal-card h2 {
+  margin: 6px 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.info-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 4px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+.info-row span {
+  color: #666;
+}
+
+.info-row strong {
+  color: #222;
+  font-weight: 500;
+}
+
+
+/* .close-btn {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 22px;
+  cursor: pointer;
+} */
+.close-btn {
+  position: absolute;
+  top: 12px;        /* distance from top of modal card */
+  right: 14px;      /* distance from right of modal card */
+  font-size: 24px;  /* bigger for visibility */
+  font-weight: bold;
+  color: #bfa44d;   /* gold color to match branding */
+  cursor: pointer;
+  z-index: 100;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: #ffd700;   /* bright gold on hover */
+}
+
+
+
+#rotateNotice {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #111;
+  color: #fff;
+  font-size: 18px;
+  text-align: center;
+  padding-top: 40vh;
+  z-index: 99999;
+}
