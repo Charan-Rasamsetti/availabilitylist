@@ -8,6 +8,14 @@ async function init() {
   const lw = layout.offsetWidth;
   const lh = layout.offsetHeight;
 
+  
+
+  let panzoom;
+
+
+ 
+
+
   villas.forEach(v => {
     const d = document.createElement('div');
     d.className = `villa-dot ${normalizeStatus(v.status)}`;
@@ -45,6 +53,13 @@ function moveTooltip(e) {
   t.style.left = e.clientX + pad + 'px';
   t.style.top = e.clientY + pad + 'px';
 }
+
+const panzoom = Panzoom(layout, {
+  maxScale: 5,
+  minScale: 0.4,
+  contain: 'outside',
+});
+
 
 /* Modal */
 function openModal(v) {
@@ -91,7 +106,7 @@ function checkOrientation() {
   }
 }
 
-
+scrollContainer.addEventListener('wheel', panzoom.zoomWithWheel);
 window.addEventListener('resize', checkOrientation);
 window.addEventListener('orientationchange', checkOrientation);
 document.addEventListener('DOMContentLoaded', checkOrientation);
